@@ -453,6 +453,19 @@ a.card:active { transform: scale(0.99); }
 
 .backup-actions { display: flex; flex-direction: column; gap: 10px; }
 
+/* Hoja inferior: gestos táctiles y teclado (iPhone / Android) */
+.modal {
+  overscroll-behavior: contain;
+  transition: transform 0.2s ease;
+}
+.modal:focus { outline: none; }
+.sheet-handle, .sheet-top { touch-action: none; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-top h3 { margin: 0; }
+@media (max-width: 640px) {
+  .modal { max-height: 88vh; max-height: 88dvh; }
+}
+
 /* ---------- Escritorio (PC) ---------- */
 
 @media (min-width: 641px) {

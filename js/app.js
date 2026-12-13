@@ -192,6 +192,48 @@ function ring(pct, size = 56, stroke = 6, color = PRIMARY, track = '#EEF0F6') {
 
 modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
 
+// Botones de cierre (✕) de cualquier hoja, también tras redibujar su contenido.
+modalForm.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) modal.close();
+});
+
+/** Muestra la hoja. En pantallas táctiles no se enfoca el primer campo, para que el teclado no se abra solo. */
+function showSheet() {
+  modal.showModal();
+  if (window.matchMedia('(pointer: coarse)').matches) modal.focus();
+}
+
+/** Permite cerrar la hoja arrastrando su encabezado o la barra superior hacia abajo (solo táctil). */
+function enableSwipeToClose() {
+  let startY = null;
+  let pointerId = null;
+
+  modal.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || !e.target.closest('.sheet-handle, .sheet-top')) return;
+    startY = e.clientY;
+    pointerId = e.pointerId;
+    modal.setPointerCapture(pointerId);
+    modal.style.transition = 'none';
+  });
+
+  modal.addEventListener('pointermove', (e) => {
+    if (startY === null) return;
+    modal.style.transform = `translateY(${Math.max(0, e.clientY - startY)}px)`;
+  });
+
+  const finish = (e) => {
+    if (startY === null) return;
+    const dy = Math.max(0, e.clientY - startY);
+    startY = null;
+    try { modal.releasePointerCapture(pointerId); } catch { /* el puntero ya no estaba capturado */ }
+    modal.style.transition = '';
+    modal.style.transform = '';
+    if (dy > 90) modal.close();
+  };
+  modal.addEventListener('pointerup', finish);
+  modal.addEventListener('pointercancel', finish);
+}
+
 function isVisible(field, data) {
   return !field.visibleWhen || field.visibleWhen(data);
 }
@@ -251,7 +293,7 @@ function fieldHTML(f, cur) {
 function openForm({ title, fields, values = {}, submitLabel = 'Guardar', onSubmit, onDelete }) {
   modalForm.innerHTML = `
     <div class="sheet-handle"></div>
-    <h3>${esc(title)}</h3>
+    <div class="sheet-top"><h3>${esc(title)}</h3><button type="button" class="icon-btn sm" data-close aria-label="Cerrar">✕</button></div>
     ${fields.map((f) => fieldHTML(f, values[f.name] ?? f.value ?? '')).join('')}
     <div class="form-error"></div>
     <div class="modal-footer">
@@ -306,7 +348,7 @@ function openForm({ title, fields, values = {}, submitLabel = 'Guardar', onSubmi
     };
   }
 
-  modal.showModal();
+  showSheet();
 }
 
 /* ---------- Encabezado y navegación ---------- */
@@ -716,7 +758,7 @@ function itemForm(item, bag) {
 
 function openSuggestions(bag) {
   drawSuggestions(bag);
-  modal.showModal();
+  showSheet();
 }
 
 /** Dibuja la hoja de sugerencias. Se vuelve a dibujar tras cada cambio para mantenerla al día. */
@@ -759,9 +801,9 @@ function drawSuggestions(bag) {
 
   modalForm.innerHTML = `
     <div class="sheet-handle"></div>
-    <div class="sheet-head">
-      <h3>Sugerencias</h3>
-      <span class="muted">Ordenadas por importancia</span>
+    <div class="sheet-top">
+      <div><h3>Sugerencias</h3><span class="muted small">Ordenadas por importancia</span></div>
+      <button type="button" class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
     </div>
 
     <div class="custom-add">
@@ -822,7 +864,7 @@ function drawSuggestions(bag) {
 function openBackup() {
   modalForm.innerHTML = `
     <div class="sheet-handle"></div>
-    <h3>Respaldo de datos</h3>
+    <div class="sheet-top"><h3>Respaldo de datos</h3><button type="button" class="icon-btn sm" data-close aria-label="Cerrar">✕</button></div>
     <p class="muted" style="margin:0">Exporta tus viajes a un archivo o restaura uno anterior.</p>
     <div class="backup-actions">
       <button type="button" class="btn-primary block" data-export>⬇ Exportar respaldo</button>
@@ -836,7 +878,7 @@ function openBackup() {
   modalForm.querySelector('[data-cancel]').onclick = () => modal.close();
   modalForm.querySelector('[data-export]').onclick = exportData;
   modalForm.querySelector('[data-import]').onclick = () => $('#importInput').click();
-  modal.showModal();
+  showSheet();
 }
 
 function exportData() {
@@ -874,5 +916,6 @@ $('#tabBackup').onclick = openBackup;
 
 /* ---------- Arranque ---------- */
 
+enableSwipeToClose();
 window.addEventListener('hashchange', render);
 render();
