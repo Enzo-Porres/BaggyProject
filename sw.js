@@ -1,4 +1,5 @@
-const CACHE = 'baggy-v2';
+// Estrategia "red primero": siempre intenta la versión nueva publicada y usa la caché solo sin conexión.
+const CACHE = 'baggy-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +28,14 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => cached))
+    fetch(e.request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });

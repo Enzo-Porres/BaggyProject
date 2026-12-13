@@ -200,7 +200,12 @@ modalForm.addEventListener('click', (e) => {
 /** Muestra la hoja. En pantallas táctiles no se enfoca el primer campo, para que el teclado no se abra solo. */
 function showSheet() {
   modal.showModal();
-  if (window.matchMedia('(pointer: coarse)').matches) modal.focus();
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    // Quitar el foco de cualquier campo para que el teclado no aparezca.
+    const active = document.activeElement;
+    if (active && active.matches('input, textarea, select')) active.blur();
+    modal.focus();
+  }
 }
 
 /** Permite cerrar la hoja arrastrando su encabezado o la barra superior hacia abajo (solo táctil). */
