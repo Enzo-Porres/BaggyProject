@@ -1,0 +1,11 @@
+{
+  "appId": "com.baggy.inventario",
+  "appName": "Baggy",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

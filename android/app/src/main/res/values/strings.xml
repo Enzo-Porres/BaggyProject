@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Baggy</string>
+    <string name="title_activity_main">Baggy</string>
+    <string name="package_name">com.baggy.inventario</string>
+    <string name="custom_url_scheme">com.baggy.inventario</string>
+</resources>
